@@ -65,6 +65,10 @@ GEM
     sass-listen (4.0.0)
       rb-fsevent (~> 0.9, >= 0.9.4)
       rb-inotify (~> 0.9, >= 0.9.7)
+    tzinfo (2.0.6)
+      concurrent-ruby (~> 1.0)
+    tzinfo-data (1.2026.6)
+      tzinfo (>= 1.0.0)
     webrick (1.9.2)
 
 PLATFORMS
@@ -80,6 +84,8 @@ DEPENDENCIES
   kramdown (= 2.4.0)
   kramdown-parser-gfm
   logger
+  tzinfo
+  tzinfo-data
   webrick
 
 BUNDLED WITH

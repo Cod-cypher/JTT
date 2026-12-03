@@ -14,3 +14,7 @@ gem "csv"
 gem "base64"
 gem "bigdecimal"
 gem "logger"
+
+# Time-zone data for the `timezone:` setting (built into GitHub Pages; needed locally on Windows).
+gem "tzinfo"
+gem "tzinfo-data"

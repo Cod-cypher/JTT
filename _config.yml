@@ -6,6 +6,8 @@ title: Jade Title Services
 url: https://www.jadetitleservices.com
 baseurl: ""
 lang: en-US
+# All dates are UTC, matching the GitHub Pages deploy log (CLAUDE.md, Dates).
+timezone: Etc/UTC
 description: >-
   Outsourced title support for U.S. title companies: title order entry, title search
   preparation, title examination and commitments, and final policies.
