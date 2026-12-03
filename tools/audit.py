@@ -67,6 +67,79 @@ for url, s in sorted(pages.items()):
         for m in re.finditer(pat, reviewed_text, re.I):
             problems.append(f'{url}: forbidden term "{m.group(0)}"')
 
+# ---------- Dates: nothing before the launch, nothing in the future (CLAUDE.md) ----------
+import datetime
+EARLIEST = '2026-11-15'  # the new site and its first articles went live on 2026-11-15
+TODAY = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+for url, s in pages.items():
+    if 'http-equiv="refresh"' in s:
+        continue
+    found = re.findall(r'<time datetime="(\d{4}-\d{2}-\d{2})', s)
+    found += re.findall(r'"date(?:Published|Modified)": "(\d{4}-\d{2}-\d{2})', s)
+    for d in found:
+        if d < EARLIEST or d > TODAY:
+            problems.append(f'{url}: date {d} is before the launch or in the future')
+
+# ---------- Structured data ----------
+def graph(s):
+    nodes = []
+    for blk in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
+        try:
+            data = json.loads(blk)
+        except ValueError:
+            continue
+        nodes += data.get('@graph', [data])
+    return nodes
+
+for url, s in pages.items():
+    if 'http-equiv="refresh"' in s:
+        continue
+    g = graph(s)
+    types = [n.get('@type') for n in g]
+    org = next((n for n in g if n.get('@type') == 'Organization'), None)
+    if not org:
+        problems.append(f'{url}: no Organization JSON-LD')
+    elif org.get('legalName') != 'Idea Brothers LLC':
+        problems.append(f'{url}: Organization legalName is {org.get("legalName")!r}')
+    if '"address"' in s or 'PostalAddress' in s:
+        problems.append(f'{url}: JSON-LD contains an address (not allowed outside the legal pages text)')
+    if 'WebSite' not in types:
+        problems.append(f'{url}: no WebSite JSON-LD')
+    if 'aria-label="Breadcrumb"' in s and 'BreadcrumbList' not in types:
+        problems.append(f'{url}: breadcrumb shown but no BreadcrumbList JSON-LD')
+    shown = len(re.findall(r'<details', re.search(r'<main.*?</main>', s, re.S).group(0))) if '<main' in s else 0
+    faq = next((n for n in g if n.get('@type') == 'FAQPage'), None)
+    if shown and not faq:
+        problems.append(f'{url}: {shown} FAQs shown but no FAQPage JSON-LD')
+    if faq and len(faq.get('mainEntity', [])) != shown:
+        problems.append(f'{url}: FAQPage has {len(faq.get("mainEntity", []))} questions, page shows {shown}')
+    if re.match(r'^/resources/[^/]+/$', url):
+        art = next((n for n in g if n.get('@type') == 'Article'), None)
+        if not art:
+            problems.append(f'{url}: no Article JSON-LD')
+        else:
+            for key in ('headline', 'datePublished', 'author', 'publisher', 'image'):
+                if not art.get(key):
+                    problems.append(f'{url}: Article JSON-LD missing {key}')
+
+# ---------- Sitemap: every indexable page listed, nothing else ----------
+sm_path = os.path.join(SITE, 'sitemap.xml')
+if os.path.exists(sm_path):
+    sm = open(sm_path, encoding='utf-8').read()
+    listed = {re.sub(r'^https://www\.jadetitleservices\.com', '', u) for u in re.findall(r'<loc>(.*?)</loc>', sm)}
+    if re.search(r'<url>(?:(?!</url>).)*</url>', sm, re.S) and len(re.findall(r'<lastmod>', sm)) != len(listed):
+        problems.append('sitemap.xml: some URLs have no lastmod')
+    for d in re.findall(r'<lastmod>(.*?)</lastmod>', sm):
+        if d < EARLIEST or d > TODAY:
+            problems.append(f'sitemap.xml: lastmod {d} is before the launch or in the future')
+    for url, s in pages.items():
+        indexable = 'http-equiv="refresh"' not in s and 'name="robots" content="noindex"' not in s and url not in ('/404.html',)
+        if indexable and url not in listed:
+            problems.append(f'sitemap.xml: missing {url}')
+    for u in listed:
+        if u not in pages:
+            problems.append(f'sitemap.xml: lists {u}, which is not a page')
+
 # Launch blockers recorded in source front matter
 blockers = []
 for root, dirs, files in os.walk('.'):

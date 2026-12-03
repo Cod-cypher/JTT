@@ -1,0 +1,31 @@
+---
+layout: null
+sitemap: false
+---
+{%- comment -%}
+  Replaces jekyll-sitemap so every URL gets a real <lastmod> (CLAUDE.md: never invent or
+  backdate dates). Pages: _data/lastmod.yml (tools/update_lastmod.py). Articles: `updated`
+  if genuinely edited, else the publish date. Legal pages: their `updated` date.
+  Left out: 404, redirects, noindex pages, anything with sitemap: false, and non-HTML files.
+{%- endcomment -%}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- assign pages = site.html_pages | sort: "url" %}
+{%- for p in pages %}
+{%- if p.sitemap == false or p.noindex or p.redirect or p.redirect_to or p.url == "/404.html" %}{% continue %}{% endif %}
+{%- assign mod = p.updated | default: site.data.lastmod[p.path] %}
+  <url>
+    <loc>{{ p.url | absolute_url }}</loc>
+    {%- if mod %}
+    <lastmod>{{ mod | date: "%Y-%m-%d" }}</lastmod>
+    {%- endif %}
+  </url>
+{%- endfor %}
+{%- for p in site.posts %}
+{%- if p.sitemap == false %}{% continue %}{% endif %}
+  <url>
+    <loc>{{ p.url | absolute_url }}</loc>
+    <lastmod>{{ p.updated | default: p.date | date: "%Y-%m-%d" }}</lastmod>
+  </url>
+{%- endfor %}
+</urlset>

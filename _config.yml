@@ -74,4 +74,5 @@ exclude:
   - .bundle
   - README.md
   - tools
+  - CLAUDE.md
   - node_modules

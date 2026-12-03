@@ -5,7 +5,7 @@ description: "Privacy Policy for jadetitleservices.com, operated by Idea Brother
 breadcrumb:
   - name: "Privacy Policy"
 h1: "Privacy Policy"
-updated: "July 13, 2026"
+updated: 2026-11-15
 subtitle: "How we handle information from this website, and how we treat the client files we work on."
 ---
 This policy explains what information Idea Brothers LLC, doing business as Jade Title Services ("Jade", "we", "us"), collects through jadetitleservices.com, how we use it, and the choices you have. It also explains, in plain terms, how we treat the client files we work on.

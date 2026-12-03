@@ -23,6 +23,7 @@ categories: [Commitments, Final policies, Order entry, Closings, Outsourcing, Qu
       <span class="eyebrow">Featured &middot; {{ featured.category }}</span>
       <h2 class="h2">{{ featured.title }}</h2>
       <p style="font-size:17px">{{ featured.description }}</p>
+      <p><time datetime="{{ featured.date | date_to_xmlschema }}">{{ featured.date | date: "%B %-d, %Y" }}</time></p>
       <span class="card-link">Read the article</span>
     </a>
 

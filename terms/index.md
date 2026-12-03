@@ -5,7 +5,7 @@ description: "Terms of Service for jadetitleservices.com, operated by Idea Broth
 breadcrumb:
   - name: "Terms of Service"
 h1: "Terms of Service"
-updated: "July 13, 2026"
+updated: 2026-11-15
 ---
 These terms apply to your use of jadetitleservices.com (the "website"), which is operated by Idea Brothers LLC, doing business as Jade Title Services ("Jade", "we", "us"). By using the website, you agree to these terms. If you do not agree, please do not use the website.
 
